@@ -1,0 +1,79 @@
+# Workflow, який запускається тільки вручну (вкладка Actions -> Run workflow)
+
+name: Lab 5 - Manual workflow
+
+on:
+  workflow_dispatch:
+    # ⭐ вхідні параметри, які можна передати при ручному запуску
+    inputs:
+      name:
+        description: 'Person to greet'
+        default: 'Executer'
+        required: true
+        type: string
+      lab:
+        description: 'Which lab tests to run'
+        default: 'lab_4'
+        required: true
+        type: choice
+        options:
+          - lab_4
+          - lab_3
+          - none
+
+jobs:
+  greet:
+    name: Simple manual trigger
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Send greeting
+      run: echo "Hello ${{ github.event.inputs.name }}"
+    # ⭐ кроки виконуються лише коли передано ім'я, відмінне від значення за замовчуванням
+    - name: Set-up Python
+      if: github.event.inputs.name != 'Executer'
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Get Python Version
+      if: github.event.inputs.name != 'Executer'
+      run: |
+        python --version
+        python -c 'import datetime; print(f"This Workflow start at: {datetime.datetime.now()}")'
+    - name: Run lab_5/lab.py with the input
+      if: github.event.inputs.name != 'Executer'
+      run: python ./lab_5/lab.py "${{ github.event.inputs.name }}"
+
+  # ⭐ завдання (job) виконується або пропускається цілком, залежно від параметра lab
+  tests:
+    name: Run tests of ${{ github.event.inputs.lab }}
+    if: github.event.inputs.lab != 'none'
+    needs: greet
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install dependencies
+      run: pip install flask pytest pytest-cov coverage
+    - name: Run lab_4 integration tests
+      if: github.event.inputs.lab == 'lab_4'
+      working-directory: lab_4/04_integration_testing
+      run: pytest -v
+    - name: Run lab_3 coverage tests
+      if: github.event.inputs.lab == 'lab_3'
+      working-directory: lab_3/03_coverage
+      run: pytest test_app.py test_validation.py -v
+
+  goodbye:
+    name: Say goodbye
+    needs: greet
+    runs-on: ubuntu-latest
+    steps:
+    - name: Say goodbye
+      if: github.event.inputs.name == 'Executer'
+      run: echo "Goodbye ${{ github.event.inputs.name }}"
+    - name: Say goodbye by name
+      if: github.event.inputs.name != 'Executer'
+      run: echo "Goodbye, ${{ github.event.inputs.name }}! See you next time."

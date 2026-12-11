@@ -1,0 +1,26 @@
+# Workflow за розкладом (cron) + ручний запуск для перевірки
+
+name: Lab 5 - Cron workflow
+
+on:
+  schedule:
+    # ⭐ щосереди о 07:30 UTC (09:30 за Києвом узимку), https://crontab.guru/#30_7_*_*_3
+    - cron: '30 7 * * 3'
+  workflow_dispatch:
+
+jobs:
+  setuppython:
+    name: Simple cron trigger
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set-up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Show trigger
+      run: echo "Triggered by ${{ github.event_name }}"
+    - name: Get Python Version
+      run: |
+        python --version
+        python -c 'import datetime; print(f"This Workflow start at: {datetime.datetime.now()}")'
