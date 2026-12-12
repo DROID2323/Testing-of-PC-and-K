@@ -27,7 +27,7 @@
     3. Зберегли через **Commit changes...** у гілку `main`, після чого workflow одразу запустився
     4. Перший запуск **впав** на кроці `Test with pytest`. Шаблон запускає `pytest` з кореня репозиторію, а в кожній лабораторній є свій `app.py` і `test_app.py`. pytest бачить кілька модулів з однаковими назвами і не може їх імпортувати (`ImportError: cannot import name 'create_app' from 'app'`)
 
-![alt text](screenshots/01_template_failed.jpg)
+![alt text](screenshots/01_template_failed.png)
 
 * **Завдання 2 — Редагування workflow**
     1. Додали крок, який запускає Python-файл, як у методичці:
@@ -53,7 +53,7 @@
     4. Оновили `actions/setup-python` до `v5` і Python до `3.12`, а також додали тригер `workflow_dispatch`, щоб workflow можна було запустити вручну
     5. Після редагування всі кроки пройшли: `lab.py` вивів `Привіт, GitHub Actions!`, програма з lab_3 — `трикутник зі стороною 3: кутів - 3`, а 24 інтеграційні тести з lab_4 пройшли
 
-![alt text](screenshots/07_python_app_success.jpg)
+![alt text](screenshots/07_python_app_success.png)
 
 * **Завдання 3 — Ручний запуск і вхідні параметри**
     1. Створили файл `manual.yml` з тригером `workflow_dispatch`
@@ -76,13 +76,13 @@ on:
         options: [lab_4, lab_3, none]
 ```
 
-![alt text](screenshots/03_manual_inputs.jpg)
+![alt text](screenshots/03_manual_inputs.png)
 
 * **Завдання 4 — Кілька завдань (jobs) в одному workflow**
     1. У `manual.yml` три завдання. `greet` виконується першим, а `tests` і `goodbye` чекають на нього (`needs: greet`) і далі виконуються паралельно
     2. Перший запуск з параметрами `name = Dmytro`, `lab = lab_4`: виконались усі три завдання, у `tests` пройшли інтеграційні тести lab_4
 
-![alt text](screenshots/04_manual_run.jpg)
+![alt text](screenshots/04_manual_run.png)
 
 Окремий workflow `tests.yml` демонструє складнішу схему:
 - `lint` перевіряє код lab_4 і lab_5 через flake8;
@@ -90,7 +90,7 @@ on:
 - `coverage` виконується лише після успіху `integration` (`needs`), виводить підсумок покриття (Lines: 100%, Branches: 100%) у Job Summary і зберігає `coverage.xml` як артефакт;
 - `summary` виконується завжди (`if: always()`) і падає, якщо будь-яке завдання впало.
 
-![alt text](screenshots/06_multiple_jobs.jpg)
+![alt text](screenshots/06_multiple_jobs.png)
 
 * **Завдання 5 — Умови `if`**
     ⭐ Використали умови на рівні кроків і на рівні завдань:
@@ -106,7 +106,7 @@ on:
     - завдання `tests` пропущено повністю. Для пропущеного завдання GitHub не підставляє вираз у назву, тому в інтерфейсі видно `Run tests of ${{ github.event.inputs.lab }}`;
     - у `goodbye` виконано `Say goodbye`, а `Say goodbye by name` пропущено.
 
-![alt text](screenshots/05_manual_skipped.jpg)
+![alt text](screenshots/05_manual_skipped.png)
 
 * **Завдання 6 — Запуск за розкладом (cron)**
     1. ⭐ Створили `cron.yml` з розкладом на **середу о 07:30 UTC** (09:30 за київським часом узимку). Вираз перевірили на [crontab.guru](https://crontab.guru/#30_7_*_*_3)
@@ -122,7 +122,7 @@ on:
 * **Завдання 7 — Кілька workflow з різними назвами**
     На вкладці Actions видно всі workflow репозиторію з різними назвами та їхні запуски: з шаблону (спершу червоний, після редагування зелений), ручні, за розкладом і `lab3-coverage` з попередньої роботи.
 
-![alt text](screenshots/02_all_workflows.jpg)
+![alt text](screenshots/02_all_workflows.png)
 
 * **Завдання 8 — Бейджі статусу**
     ⭐ На початку цього файла додали бейджі всіх workflow. Бейдж показує результат останнього запуску і веде на сторінку workflow:
